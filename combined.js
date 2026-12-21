@@ -6601,3 +6601,6 @@ loadModule(process.argv.includes('--query') ? 'query-specific.js' : 'server/serv
 
 
 // Customer Management module - handles customer records and khata operations.
+
+
+// Transaction Management module - manages customer credit, debit and payment records.
