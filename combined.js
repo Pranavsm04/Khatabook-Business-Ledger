@@ -6598,3 +6598,6 @@ function loadModule(id) {
     return module.exports;
 }
 loadModule(process.argv.includes('--query') ? 'query-specific.js' : 'server/server.js');
+
+
+// Customer Management module - handles customer records and khata operations.
