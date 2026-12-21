@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Khatabook AI — Financial Operating System</title>
+    <meta name="description" content="AI-powered financial relationship manager for India's informal economy. Manage lending, borrowing, expenses, salaries, and shop credits.">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="stylesheet" href="/combined.css">
+    
+</head>
+<body>
+    <!-- Kinetic Particle Background -->
+    <canvas id="kinetic-canvas"></canvas>
+    <!-- Cursor Glow -->
+    <div class="cursor-glow" id="cursorGlow"></div>
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="app-container" id="app">
+        <!-- Sidebar (Desktop) -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <h2>Khatabook AI</h2>
+                <span>Financial OS v1.0</span>
+            </div>
+            <nav class="sidebar-nav" id="sidebarNav">
+                <a class="nav-item active" data-page="home" href="#home">
+                    <span class="material-symbols-outlined">dashboard</span> Home
+                </a>
+                <a class="nav-item" data-page="borrow" href="#borrow">
+                    <span class="material-symbols-outlined">account_balance_wallet</span> Borrow & Lend
+                </a>
+                <a class="nav-item" data-page="expenses" href="#expenses">
+                    <span class="material-symbols-outlined">query_stats</span> Expenses
+                </a>
+                <a class="nav-item" data-page="employees" href="#employees">
+                    <span class="material-symbols-outlined">groups</span> Payroll
+                </a>
+                <a class="nav-item" data-page="credit" href="#credit">
+                    <span class="material-symbols-outlined">storefront</span> Shop Credit
+                </a>
+                <a class="nav-item" data-page="planning" href="#planning">
+                    <span class="material-symbols-outlined">calculate</span> Planning
+                </a>
+                <a class="nav-item" data-page="analytics" href="#analytics">
+                    <span class="material-symbols-outlined">analytics</span> Analytics
+                </a>
+            </nav>
+            <div class="sidebar-cta">
+                <button class="btn btn-primary btn-full" id="btnExecuteTransaction">
+                    <span class="material-symbols-outlined" style="font-size:16px">bolt</span>
+                    Quick Entry
+                </button>
+            </div>
+            <div class="sidebar-footer">
+                <a class="nav-item" data-page="settings" href="#settings">
+                    <span class="material-symbols-outlined">settings</span> Settings
+                </a>
+                <a class="nav-item" id="btnSupport" href="javascript:void(0)">
+                    <span class="material-symbols-outlined">contact_support</span> Support
+                </a>
+            </div>
+        </aside>
+
+        <!-- Mobile Top Bar -->
+        <header class="mobile-topbar" id="mobileTopbar">
+            <button id="menuToggle" style="display:flex;align-items:center">
+                <span class="material-symbols-outlined" style="color:var(--on-surface-variant)">menu</span>
+            </button>
+            <h2>Khatabook AI</h2>
+            <div style="display:flex;gap:12px">
+                <span class="material-symbols-outlined topbar-icon" id="btnMobileNotifications" style="cursor:pointer">notifications</span>
+                <span class="material-symbols-outlined topbar-icon" id="btnMobileProfile" style="cursor:pointer">account_circle</span>
+            </div>
+        </header>
+
+        <!-- Desktop Top Bar -->
+        <header class="topbar" id="topbar">
+            <div class="topbar-left">
+                <span class="text-label text-muted" id="topbarTitle">Dashboard</span>
+            </div>
+            <div class="topbar-right">
+                <div class="topbar-icon" id="btnAiInsights" title="AI Insights" style="cursor:pointer">
+                    <span class="material-symbols-outlined">auto_awesome</span>
+                </div>
+                <div class="topbar-icon" id="btnNotifications" title="Notifications" style="cursor:pointer; position:relative">
+                    <span class="material-symbols-outlined">notifications</span>
+                    <span id="notifBadge" style="position:absolute;top:-4px;right:-4px;background:var(--error);color:#fff;border-radius:50%;width:16px;height:16px;font-size:9px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;display:none;">0</span>
+                </div>
+                <div class="avatar" id="userAvatar" style="cursor:pointer">
+                    <span class="material-symbols-outlined" style="font-size:22px">account_circle</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content" id="mainContent">
+            <!-- Pages rendered here by router -->
+        </main>
+
+        <!-- Bottom Nav (Mobile) -->
+        <nav class="bottom-nav" id="bottomNav">
+            <a class="bottom-nav-item active" data-page="home" href="#home">
+                <span class="material-symbols-outlined">home</span>
+                Home
+            </a>
+            <a class="bottom-nav-item" data-page="borrow" href="#borrow">
+                <span class="material-symbols-outlined">account_balance_wallet</span>
+                Ledger
+            </a>
+            <a class="bottom-nav-item" data-page="expenses" href="#expenses">
+                <span class="material-symbols-outlined">query_stats</span>
+                Expenses
+            </a>
+            <a class="bottom-nav-item" data-page="analytics" href="#analytics">
+                <span class="material-symbols-outlined">analytics</span>
+                Insights
+            </a>
+            <a class="bottom-nav-item" data-page="settings" href="#settings">
+                <span class="material-symbols-outlined">person</span>
+                Profile
+            </a>
+        </nav>
+    </div>
+
+    <!-- Modal Container -->
+    <div class="modal-backdrop" id="modalBackdrop">
+        <div class="modal" id="modalContent"></div>
+    </div>
+
+    <template id="planning-template">
+        <div class="planning-page">
+            <header class="plan-heading">
+                <h1>Planning tools</h1>
+                <p>Explore a scenario using your own estimates. Calculations stay on this page and do not change your ledger.</p>
+                <label for="planner-choice">Choose a calculator</label>
+                <select id="planner-choice">
+                    <optgroup label="Borrowing">
+                        <option value="loan">Loan repayment</option>
+                        <option value="flat">Flat-rate loan</option>
+                    </optgroup>
+                    <optgroup label="Savings">
+                        <option value="savings">Savings projection</option>
+                        <option value="goal">Savings target</option>
+                    </optgroup>
+                    <optgroup label="Cash flow">
+                        <option value="runway">Cash runway</option>
+                        <option value="collections">Receivables forecast</option>
+                    </optgroup>
+                    <optgroup label="Trading">
+                        <option value="margin">Product pricing</option>
+                        <option value="breakeven">Break-even sales</option>
+                        <option value="discount">Discount comparison</option>
+                    </optgroup>
+                    <optgroup label="Stock">
+                        <option value="inventory">Stock reorder</option>
+                        <option value="purchase">Supplier offers</option>
+                    </optgroup>
+                    <optgroup label="Payroll">
+                        <option value="payroll">Payroll budget</option>
+                    </optgroup>
+                </select>
+            </header>
+        <section id="plan-loan" class="plan-sheet" data-plan="loan">
+            <header class="plan-sheet-header">
+                <h2>Loan repayment</h2>
+                <p>Compare monthly instalments and total interest on a reducing-balance loan.</p>
+            </header>
+            <form class="plan-form">
+                <fieldset>
+                    <legend>Scenario inputs</legend>
+                    <div class="plan-fields">
+                        <label for="plan-loan-principal">
+                            <span>Loan amount</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-loan-principal"
+                                    name="principal"
+                                    type="number"
+                                    min="0"
+                                    max="1000000000"
+                                    step="0.01"
+                                    value="120000"
+                                    required
+                                >
+                                <span class="plan-unit">₹</span>
+                            </span>
+                        </label>
+                        <label for="plan-loan-rate">
+                            <span>Annual interest rate</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-loan-rate"
+                                    name="rate"
+                                    type="number"
+                                    min="0"
+                                    max="100"
+                                    step="0.01"
+                                    value="12"
+                                    required
+                                >
+                                <span class="plan-unit">%</span>
+                            </span>
+                        </label>
+                        <label for="plan-loan-months">
+                            <span>Term in months</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-loan-months"
+                                    name="months"
+                                    type="number"
+                                    min="1"
+                                    max="600"
+                                    step="1"
+                                    value="12"
+                                    required
+                                >
+                                <span class="plan-unit">months</span>
+                            </span>
+                        </label>
+                    </div>
+                </fieldset>
+                <p class="plan-assumption">Fixed annual rate, monthly payments in arrears, no fees.</p>
+                <div class="plan-actions">
+                    <button type="submit" class="btn btn-primary">Calculate</button>
+                    <button type="reset" class="btn btn-ghost">Reset inputs</button>
+                </div>
+            </form>
+            <div class="plan-results" aria-label="Loan repayment results">
+                <div class="plan-metric">
+                    <h3>Monthly instalment</h3>
+                    <output data-output="payment" data-format="₹">—</output>
+                </div>
+                <div class="plan-metric">
+                    <h3>Total interest</h3>
+                    <output data-output="interest" data-format="₹">—</output>
+                </div>
+                <div class="plan-metric">
+                    <h3>Total repayment</h3>
+                    <output data-output="paid" data-format="₹">—</output>
+                </div>
+            </div>
+            <div class="plan-breakdown">
+                <div class="plan-table-heading">
+                    <h3>Breakdown</h3>
+                    <button type="button" class="btn btn-ghost" data-export>Export CSV</button>
+                </div>
+                <div class="plan-table-scroll" role="region" aria-label="Loan repayment breakdown" tabindex="0">
+                    <table>
+                        <caption>Loan repayment details</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Month</th>
+                                <th scope="col">Opening balance</th>
+                                <th scope="col">Interest</th>
+                                <th scope="col">Payment</th>
+                                <th scope="col">Closing balance</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <p class="plan-status" role="status"></p>
+        </section>
+        <section id="plan-flat" class="plan-sheet" data-plan="flat" hidden>
+            <header class="plan-sheet-header">
+                <h2>Flat-rate loan</h2>
+                <p>Estimate the cost of borrowing when interest applies to the original principal.</p>
+            </header>
+            <form class="plan-form">
+                <fieldset>
+                    <legend>Scenario inputs</legend>
+                    <div class="plan-fields">
+                        <label for="plan-flat-principal">
+                            <span>Loan amount</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-flat-principal"
+                                    name="principal"
+                                    type="number"
+                                    min="0"
+                                    max="1000000000"
+                                    step="0.01"
+                                    value="100000"
+                                    required
+                                >
+                                <span class="plan-unit">₹</span>
+                            </span>
+                        </label>
+                        <label for="plan-flat-rate">
+                            <span>Flat annual rate</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-flat-rate"
+                                    name="rate"
+                                    type="number"
+                                    min="0"
+                                    max="100"
+                                    step="0.01"
+                                    value="12"
+                                    required
+                                >
+                                <span class="plan-unit">%</span>
+                            </span>
+                        </label>
+                        <label for="plan-flat-months">
+                            <span>Term in months</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-flat-months"
+                                    name="months"
+                                    type="number"
+                                    min="1"
+                                    max="600"
+                                    step="1"
+                                    value="12"
+                                    required
+                                >
+                                <span class="plan-unit">months</span>
+                            </span>
+                        </label>
+                        <label for="plan-flat-fee">
+                            <span>Processing fee</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-flat-fee"
+                                    name="fee"
+                                    type="number"
+                                    min="0"
+                                    max="100000000"
+                                    step="0.01"
+                                    value="1000"
+                                    required
+                                >
+                                <span class="plan-unit">₹</span>
+                            </span>
+                        </label>
+                    </div>
+                </fieldset>
+                <p class="plan-assumption">Interest is constant each month. The processing fee is paid upfront.</p>
+                <div class="plan-actions">
+                    <button type="submit" class="btn btn-primary">Calculate</button>
+                    <button type="reset" class="btn btn-ghost">Reset inputs</button>
+                </div>
+            </form>
+            <div class="plan-results" aria-label="Flat-rate loan results">
+                <div class="plan-metric">
+                    <h3>Monthly instalment</h3>
+                    <output data-output="payment" data-format="₹">—</output>
+                </div>
+                <div class="plan-metric">
+                    <h3>Total interest</h3>
+                    <output data-output="interest" data-format="₹">—</output>
+                </div>
+                <div class="plan-metric">
+                    <h3>Interest and fees</h3>
+                    <output data-output="cost" data-format="₹">—</output>
+                </div>
+            </div>
+            <div class="plan-breakdown">
+                <div class="plan-table-heading">
+                    <h3>Breakdown</h3>
+                    <button type="button" class="btn btn-ghost" data-export>Export CSV</button>
+                </div>
+                <div class="plan-table-scroll" role="region" aria-label="Flat-rate loan breakdown" tabindex="0">
+                    <table>
+                        <caption>Flat-rate loan details</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Month</th>
+                                <th scope="col">Principal repaid</th>
+                                <th scope="col">Interest</th>
+                                <th scope="col">Instalment</th>
+                                <th scope="col">Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <p class="plan-status" role="status"></p>
+        </section>
+        <section id="plan-savings" class="plan-sheet" data-plan="savings" hidden>
+            <header class="plan-sheet-header">
+                <h2>Savings projection</h2>
+                <p>See how a starting balance and regular deposits grow together.</p>
+            </header>
+            <form class="plan-form">
+                <fieldset>
+                    <legend>Scenario inputs</legend>
+                    <div class="plan-fields">
+                        <label for="plan-savings-opening">
+                            <span>Starting balance</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-savings-opening"
+                                    name="opening"
+                                    type="number"
+                                    min="0"
+                                    max="1000000000"
+                                    step="0.01"
+                                    value="10000"
+                                    required
+                                >
+                                <span class="plan-unit">₹</span>
+                            </span>
+                        </label>
+                        <label for="plan-savings-deposit">
+                            <span>Monthly deposit</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-savings-deposit"
+                                    name="deposit"
+                                    type="number"
+                                    min="0"
+                                    max="100000000"
+                                    step="0.01"
+                                    value="2000"
+                                    required
+                                >
+                                <span class="plan-unit">₹</span>
+                            </span>
+                        </label>
+                        <label for="plan-savings-rate">
+                            <span>Annual return assumption</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-savings-rate"
+                                    name="rate"
+                                    type="number"
+                                    min="0"
+                                    max="30"
+                                    step="0.01"
+                                    value="6"
+                                    required
+                                >
+                                <span class="plan-unit">%</span>
+                            </span>
+                        </label>
+                        <label for="plan-savings-months">
+                            <span>Projection in months</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-savings-months"
+                                    name="months"
+                                    type="number"
+                                    min="1"
+                                    max="360"
+                                    step="1"
+                                    value="12"
+                                    required
+                                >
+                                <span class="plan-unit">months</span>
+                            </span>
+                        </label>
+                    </div>
+                </fieldset>
+                <p class="plan-assumption">Interest compounds monthly before each end-of-month deposit.</p>
+                <div class="plan-actions">
+                    <button type="submit" class="btn btn-primary">Calculate</button>
+                    <button type="reset" class="btn btn-ghost">Reset inputs</button>
+                </div>
+            </form>
+            <div class="plan-results" aria-label="Savings projection results">
+                <div class="plan-metric">
+                    <h3>Ending balance</h3>
+                    <output data-output="balance" data-format="₹">—</output>
+                </div>
+                <div class="plan-metric">
+                    <h3>Total contributed</h3>
+                    <output data-output="contributed" data-format="₹">—</output>
+                </div>
+                <div class="plan-metric">
+                    <h3>Interest earned</h3>
+                    <output data-output="earned" data-format="₹">—</output>
+                </div>
+            </div>
+            <div class="plan-breakdown">
+                <div class="plan-table-heading">
+                    <h3>Breakdown</h3>
+                    <button type="button" class="btn btn-ghost" data-export>Export CSV</button>
+                </div>
+                <div class="plan-table-scroll" role="region" aria-label="Savings projection breakdown" tabindex="0">
+                    <table>
+                        <caption>Savings projection details</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Month</th>
+                                <th scope="col">Opening balance</th>
+                                <th scope="col">Interest</th>
+                                <th scope="col">Deposit</th>
+                                <th scope="col">Closing balance</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <p class="plan-status" role="status"></p>
+        </section>
+        <section id="plan-goal" class="plan-sheet" data-plan="goal" hidden>
+            <header class="plan-sheet-header">
+                <h2>Savings target</h2>
+                <p>Find the monthly contribution needed to reach a target by a deadline.</p>
+            </header>
+            <form class="plan-form">
+                <fieldset>
+                    <legend>Scenario inputs</legend>
+                    <div class="plan-fields">
+                        <label for="plan-goal-target">
+                            <span>Target amount</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-goal-target"
+                                    name="target"
+                                    type="number"
+                                    min="1"
+                                    max="1000000000"
+                                    step="0.01"
+                                    value="60000"
+                                    required
+                                >
+                                <span class="plan-unit">₹</span>
+                            </span>
+                        </label>
+                        <label for="plan-goal-opening">
+                            <span>Already saved</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-goal-opening"
+                                    name="opening"
+                                    type="number"
+                                    min="0"
+                                    max="1000000000"
+                                    step="0.01"
+                                    value="12000"
+                                    required
+                                >
+                                <span class="plan-unit">₹</span>
+                            </span>
+                        </label>
+                        <label for="plan-goal-months">
+                            <span>Months remaining</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-goal-months"
+                                    name="months"
+                                    type="number"
+                                    min="1"
+                                    max="600"
+                                    step="1"
+                                    value="12"
+                                    required
+                                >
+                                <span class="plan-unit">months</span>
+                            </span>
+                        </label>
+                    </div>
+                </fieldset>
+                <p class="plan-assumption">Uses straight-line saving without interest. The final deposit is capped at the remaining gap.</p>
+                <div class="plan-actions">
+                    <button type="submit" class="btn btn-primary">Calculate</button>
+                    <button type="reset" class="btn btn-ghost">Reset inputs</button>
+                </div>
+            </form>
+            <div class="plan-results" aria-label="Savings target results">
+                <div class="plan-metric">
+                    <h3>Amount still needed</h3>
+                    <output data-output="gap" data-format="₹">—</output>
+                </div>
+                <div class="plan-metric">
+                    <h3>Monthly saving</h3>
+                    <output data-output="deposit" data-format="₹">—</output>
+                </div>
+                <div class="plan-metric">
+                    <h3>Already funded</h3>
+                    <output data-output="progress" data-format="%">—</output>
+                </div>
+            </div>
+            <div class="plan-breakdown">
+                <div class="plan-table-heading">
+                    <h3>Breakdown</h3>
+                    <button type="button" class="btn btn-ghost" data-export>Export CSV</button>
+                </div>
+                <div class="plan-table-scroll" role="region" aria-label="Savings target breakdown" tabindex="0">
+                    <table>
+                        <caption>Savings target details</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Month</th>
+                                <th scope="col">Opening savings</th>
+                                <th scope="col">Contribution</th>
+                                <th scope="col">Closing savings</th>
+                                <th scope="col">Remaining gap</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <p class="plan-status" role="status"></p>
+        </section>
+        <section id="plan-runway" class="plan-sheet" data-plan="runway" hidden>
+            <header class="plan-sheet-header">
+                <h2>Cash runway</h2>
+                <p>Project closing cash and find the first month that needs funding.</p>
+            </header>
+            <form class="plan-form">
+                <fieldset>
+                    <legend>Scenario inputs</legend>
+                    <div class="plan-fields">
+                        <label for="plan-runway-opening">
+                            <span>Opening cash</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-runway-opening"
+                                    name="opening"
+                                    type="number"
+                                    min="0"
+                                    max="1000000000"
+                                    step="0.01"
+                                    value="60000"
+                                    required
+                                >
+                                <span class="plan-unit">₹</span>
+                            </span>
+                        </label>
+                        <label for="plan-runway-income">
+                            <span>Monthly collections</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-runway-income"
+                                    name="income"
+                                    type="number"
+                                    min="0"
+                                    max="1000000000"
+                                    step="0.01"
+                                    value="35000"
+                                    required
+                                >
+                                <span class="plan-unit">₹</span>
+                            </span>
+                        </label>
+                        <label for="plan-runway-expenses">
+                            <span>Monthly payments</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-runway-expenses"
+                                    name="expenses"
+                                    type="number"
+                                    min="0"
+                                    max="1000000000"
+                                    step="0.01"
+                                    value="45000"
+                                    required
+                                >
+                                <span class="plan-unit">₹</span>
+                            </span>
+                        </label>
+                        <label for="plan-runway-months">
+                            <span>Forecast in months</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-runway-months"
+                                    name="months"
+                                    type="number"
+                                    min="1"
+                                    max="120"
+                                    step="1"
+                                    value="12"
+                                    required
+                                >
+                                <span class="plan-unit">months</span>
+                            </span>
+                        </label>
+                    </div>
+                </fieldset>
+                <p class="plan-assumption">Cash collections and operating payments repeat each month. Negative cash shows a funding gap.</p>
+                <div class="plan-actions">
+                    <button type="submit" class="btn btn-primary">Calculate</button>
+                    <button type="reset" class="btn btn-ghost">Reset inputs</button>
+                </div>
+            </form>
+            <div class="plan-results" aria-label="Cash runway results">
+                <div class="plan-metric">
+                    <h3>Monthly net cash</h3>
+                    <output data-output="net" data-format="₹">—</output>
+                </div>
+                <div class="plan-metric">
+                    <h3>Closing cash</h3>
+                    <output data-output="closing" data-format="₹">—</output>
+                </div>
+                <div class="plan-metric">
+                    <h3>First month below zero</h3>
+                    <output data-output="short" data-format="text">—</output>
+                </div>
+            </div>
+            <div class="plan-breakdown">
+                <div class="plan-table-heading">
+                    <h3>Breakdown</h3>
+                    <button type="button" class="btn btn-ghost" data-export>Export CSV</button>
+                </div>
+                <div class="plan-table-scroll" role="region" aria-label="Cash runway breakdown" tabindex="0">
+                    <table>
+                        <caption>Cash runway details</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Month</th>
+                                <th scope="col">Opening cash</th>
+                                <th scope="col">Collections</th>
+                                <th scope="col">Payments</th>
+                                <th scope="col">Closing cash</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <p class="plan-status" role="status"></p>
+        </section>
+        <section id="plan-margin" class="plan-sheet" data-plan="margin" hidden>
+            <header class="plan-sheet-header">
+                <h2>Product pricing</h2>
+                <p>Work out the selling price that covers unit costs and a target margin.</p>
+            </header>
+            <form class="plan-form">
+                <fieldset>
+                    <legend>Scenario inputs</legend>
+                    <div class="plan-fields">
+                        <label for="plan-margin-purchase">
+                            <span>Purchase cost per unit</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-margin-purchase"
+                                    name="purchase"
+                                    type="number"
+                                    min="0"
+                                    max="10000000"
+                                    step="0.01"
+                                    value="80"
+                                    required
+                                >
+                                <span class="plan-unit">₹</span>
+                            </span>
+                        </label>
+                        <label for="plan-margin-handling">
+                            <span>Handling cost per unit</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-margin-handling"
+                                    name="handling"
+                                    type="number"
+                                    min="0"
+                                    max="10000000"
+                                    step="0.01"
+                                    value="10"
+                                    required
+                                >
+                                <span class="plan-unit">₹</span>
+                            </span>
+                        </label>
+                        <label for="plan-margin-margin">
+                            <span>Target margin</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-margin-margin"
+                                    name="margin"
+                                    type="number"
+                                    min="0"
+                                    max="99"
+                                    step="0.01"
+                                    value="25"
+                                    required
+                                >
+                                <span class="plan-unit">%</span>
+                            </span>
+                        </label>
+                        <label for="plan-margin-units">
+                            <span>Expected units sold</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-margin-units"
+                                    name="units"
+                                    type="number"
+                                    min="1"
+                                    max="1000000"
+                                    step="1"
+                                    value="100"
+                                    required
+                                >
+                                <span class="plan-unit">units</span>
+                            </span>
+                        </label>
+                    </div>
+                </fieldset>
+                <p class="plan-assumption">Margin is profit divided by selling price. Prices exclude taxes.</p>
+                <div class="plan-actions">
+                    <button type="submit" class="btn btn-primary">Calculate</button>
+                    <button type="reset" class="btn btn-ghost">Reset inputs</button>
+                </div>
+            </form>
+            <div class="plan-results" aria-label="Product pricing results">
+                <div class="plan-metric">
+                    <h3>Target unit price</h3>
+                    <output data-output="price" data-format="₹">—</output>
+                </div>
+                <div class="plan-metric">
+                    <h3>Profit per unit</h3>
+                    <output data-output="profit" data-format="₹">—</output>
+                </div>
+                <div class="plan-metric">
+                    <h3>Expected gross profit</h3>
+                    <output data-output="total" data-format="₹">—</output>
+                </div>
+            </div>
+            <div class="plan-breakdown">
+                <div class="plan-table-heading">
+                    <h3>Breakdown</h3>
+                    <button type="button" class="btn btn-ghost" data-export>Export CSV</button>
+                </div>
+                <div class="plan-table-scroll" role="region" aria-label="Product pricing breakdown" tabindex="0">
+                    <table>
+                        <caption>Product pricing details</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Sales volume</th>
+                                <th scope="col">Units</th>
+                                <th scope="col">Revenue</th>
+                                <th scope="col">Cost</th>
+                                <th scope="col">Gross profit</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <p class="plan-status" role="status"></p>
+        </section>
+        <section id="plan-breakeven" class="plan-sheet" data-plan="breakeven" hidden>
+            <header class="plan-sheet-header">
+                <h2>Break-even sales</h2>
+                <p>Calculate how many units cover fixed and variable costs.</p>
+            </header>
+            <form class="plan-form">
+                <fieldset>
+                    <legend>Scenario inputs</legend>
+                    <div class="plan-fields">
+                        <label for="plan-breakeven-fixed">
+                            <span>Fixed costs</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-breakeven-fixed"
+                                    name="fixed"
+                                    type="number"
+                                    min="0"
+                                    max="1000000000"
+                                    step="0.01"
+                                    value="20000"
+                                    required
+                                >
+                                <span class="plan-unit">₹</span>
+                            </span>
+                        </label>
+                        <label for="plan-breakeven-price">
+                            <span>Sale price per unit</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-breakeven-price"
+                                    name="price"
+                                    type="number"
+                                    min="0"
+                                    max="10000000"
+                                    step="0.01"
+                                    value="150"
+                                    required
+                                >
+                                <span class="plan-unit">₹</span>
+                            </span>
+                        </label>
+                        <label for="plan-breakeven-variable">
+                            <span>Variable cost per unit</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-breakeven-variable"
+                                    name="variable"
+                                    type="number"
+                                    min="0"
+                                    max="10000000"
+                                    step="0.01"
+                                    value="100"
+                                    required
+                                >
+                                <span class="plan-unit">₹</span>
+                            </span>
+                        </label>
+                        <label for="plan-breakeven-units">
+                            <span>Expected units</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-breakeven-units"
+                                    name="units"
+                                    type="number"
+                                    min="1"
+                                    max="1000000"
+                                    step="1"
+                                    value="500"
+                                    required
+                                >
+                                <span class="plan-unit">units</span>
+                            </span>
+                        </label>
+                    </div>
+                </fieldset>
+                <p class="plan-assumption">Assumes one product, a constant unit price and fixed costs for the period.</p>
+                <div class="plan-actions">
+                    <button type="submit" class="btn btn-primary">Calculate</button>
+                    <button type="reset" class="btn btn-ghost">Reset inputs</button>
+                </div>
+            </form>
+            <div class="plan-results" aria-label="Break-even sales results">
+                <div class="plan-metric">
+                    <h3>Contribution per unit</h3>
+                    <output data-output="contribution" data-format="₹">—</output>
+                </div>
+                <div class="plan-metric">
+                    <h3>Break-even quantity</h3>
+                    <output data-output="minimum" data-format="text">—</output>
+                </div>
+                <div class="plan-metric">
+                    <h3>Expected operating profit</h3>
+                    <output data-output="profit" data-format="₹">—</output>
+                </div>
+            </div>
+            <div class="plan-breakdown">
+                <div class="plan-table-heading">
+                    <h3>Breakdown</h3>
+                    <button type="button" class="btn btn-ghost" data-export>Export CSV</button>
+                </div>
+                <div class="plan-table-scroll" role="region" aria-label="Break-even sales breakdown" tabindex="0">
+                    <table>
+                        <caption>Break-even sales details</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Sales volume</th>
+                                <th scope="col">Units</th>
+                                <th scope="col">Revenue</th>
+                                <th scope="col">Total costs</th>
+                                <th scope="col">Operating profit</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <p class="plan-status" role="status"></p>
+        </section>
+        <section id="plan-discount" class="plan-sheet" data-plan="discount" hidden>
+            <header class="plan-sheet-header">
+                <h2>Discount comparison</h2>
+                <p>Compare discount offers against the original ticket price and unit cost.</p>
+            </header>
+            <form class="plan-form">
+                <fieldset>
+                    <legend>Scenario inputs</legend>
+                    <div class="plan-fields">
+                        <label for="plan-discount-price">
+                            <span>Listed price</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-discount-price"
+                                    name="price"
+                                    type="number"
+                                    min="0"
+                                    max="10000000"
+                                    step="0.01"
+                                    value="1000"
+                                    required
+                                >
+                                <span class="plan-unit">₹</span>
+                            </span>
+                        </label>
+                        <label for="plan-discount-cost">
+                            <span>Unit cost</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-discount-cost"
+                                    name="cost"
+                                    type="number"
+                                    min="0"
+                                    max="10000000"
+                                    step="0.01"
+                                    value="600"
+                                    required
+                                >
+                                <span class="plan-unit">₹</span>
+                            </span>
+                        </label>
+                        <label for="plan-discount-first">
+                            <span>Discount A</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-discount-first"
+                                    name="first"
+                                    type="number"
+                                    min="0"
+                                    max="100"
+                                    step="0.01"
+                                    value="10"
+                                    required
+                                >
+                                <span class="plan-unit">%</span>
+                            </span>
+                        </label>
+                        <label for="plan-discount-second">
+                            <span>Discount B</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-discount-second"
+                                    name="second"
+                                    type="number"
+                                    min="0"
+                                    max="100"
+                                    step="0.01"
+                                    value="20"
+                                    required
+                                >
+                                <span class="plan-unit">%</span>
+                            </span>
+                        </label>
+                    </div>
+                </fieldset>
+                <p class="plan-assumption">Each offer applies independently to the same listed price.</p>
+                <div class="plan-actions">
+                    <button type="submit" class="btn btn-primary">Calculate</button>
+                    <button type="reset" class="btn btn-ghost">Reset inputs</button>
+                </div>
+            </form>
+            <div class="plan-results" aria-label="Discount comparison results">
+                <div class="plan-metric">
+                    <h3>Price with offer A</h3>
+                    <output data-output="firstPrice" data-format="₹">—</output>
+                </div>
+                <div class="plan-metric">
+                    <h3>Price with offer B</h3>
+                    <output data-output="secondPrice" data-format="₹">—</output>
+                </div>
+                <div class="plan-metric">
+                    <h3>Extra profit per unit with A</h3>
+                    <output data-output="difference" data-format="₹">—</output>
+                </div>
+            </div>
+            <div class="plan-breakdown">
+                <div class="plan-table-heading">
+                    <h3>Breakdown</h3>
+                    <button type="button" class="btn btn-ghost" data-export>Export CSV</button>
+                </div>
+                <div class="plan-table-scroll" role="region" aria-label="Discount comparison breakdown" tabindex="0">
+                    <table>
+                        <caption>Discount comparison details</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Offer</th>
+                                <th scope="col">Discount amount</th>
+                                <th scope="col">Selling price</th>
+                                <th scope="col">Unit cost</th>
+                                <th scope="col">Unit profit</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <p class="plan-status" role="status"></p>
+        </section>
+        <section id="plan-inventory" class="plan-sheet" data-plan="inventory" hidden>
+            <header class="plan-sheet-header">
+                <h2>Stock reorder</h2>
+                <p>Estimate when to place a purchase order and how much stock to buy.</p>
+            </header>
+            <form class="plan-form">
+                <fieldset>
+                    <legend>Scenario inputs</legend>
+                    <div class="plan-fields">
+                        <label for="plan-inventory-stock">
+                            <span>Stock on hand</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-inventory-stock"
+                                    name="stock"
+                                    type="number"
+                                    min="0"
+                                    max="10000000"
+                                    step="1"
+                                    value="250"
+                                    required
+                                >
+                                <span class="plan-unit">units</span>
+                            </span>
+                        </label>
+                        <label for="plan-inventory-incoming">
+                            <span>Confirmed incoming stock</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-inventory-incoming"
+                                    name="incoming"
+                                    type="number"
+                                    min="0"
+                                    max="10000000"
+                                    step="1"
+                                    value="50"
+                                    required
+                                >
+                                <span class="plan-unit">units</span>
+                            </span>
+                        </label>
+                        <label for="plan-inventory-daily">
+                            <span>Daily unit demand</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-inventory-daily"
+                                    name="daily"
+                                    type="number"
+                                    min="0"
+                                    max="1000000"
+                                    step="1"
+                                    value="20"
+                                    required
+                                >
+                                <span class="plan-unit">units</span>
+                            </span>
+                        </label>
+                        <label for="plan-inventory-lead">
+                            <span>Lead time</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-inventory-lead"
+                                    name="lead"
+                                    type="number"
+                                    min="0"
+                                    max="365"
+                                    step="1"
+                                    value="7"
+                                    required
+                                >
+                                <span class="plan-unit">days</span>
+                            </span>
+                        </label>
+                        <label for="plan-inventory-safety">
+                            <span>Safety stock</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-inventory-safety"
+                                    name="safety"
+                                    type="number"
+                                    min="0"
+                                    max="10000000"
+                                    step="1"
+                                    value="40"
+                                    required
+                                >
+                                <span class="plan-unit">units</span>
+                            </span>
+                        </label>
+                        <label for="plan-inventory-cover">
+                            <span>Additional cover after delivery</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-inventory-cover"
+                                    name="cover"
+                                    type="number"
+                                    min="0"
+                                    max="365"
+                                    step="1"
+                                    value="10"
+                                    required
+                                >
+                                <span class="plan-unit">days</span>
+                            </span>
+                        </label>
+                    </div>
+                </fieldset>
+                <p class="plan-assumption">Demand is constant and measured in whole units. Incoming stock is available before the forecast starts.</p>
+                <div class="plan-actions">
+                    <button type="submit" class="btn btn-primary">Calculate</button>
+                    <button type="reset" class="btn btn-ghost">Reset inputs</button>
+                </div>
+            </form>
+            <div class="plan-results" aria-label="Stock reorder results">
+                <div class="plan-metric">
+                    <h3>Reorder point</h3>
+                    <output data-output="trigger" data-format="units">—</output>
+                </div>
+                <div class="plan-metric">
+                    <h3>Suggested order today</h3>
+                    <output data-output="order" data-format="units">—</output>
+                </div>
+                <div class="plan-metric">
+                    <h3>Days until reorder point</h3>
+                    <output data-output="wait" data-format="text">—</output>
+                </div>
+            </div>
+            <div class="plan-breakdown">
+                <div class="plan-table-heading">
+                    <h3>Breakdown</h3>
+                    <button type="button" class="btn btn-ghost" data-export>Export CSV</button>
+                </div>
+                <div class="plan-table-scroll" role="region" aria-label="Stock reorder breakdown" tabindex="0">
+                    <table>
+                        <caption>Stock reorder details</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Day</th>
+                                <th scope="col">Opening stock</th>
+                                <th scope="col">Demand</th>
+                                <th scope="col">Fulfilled</th>
+                                <th scope="col">Closing stock</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <p class="plan-status" role="status"></p>
+        </section>
+        <section id="plan-payroll" class="plan-sheet" data-plan="payroll" hidden>
+            <header class="plan-sheet-header">
+                <h2>Payroll budget</h2>
+                <p>Estimate staffing cost across regular shifts and overtime.</p>
+            </header>
+            <form class="plan-form">
+                <fieldset>
+                    <legend>Scenario inputs</legend>
+                    <div class="plan-fields">
+                        <label for="plan-payroll-staff">
+                            <span>Employees</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-payroll-staff"
+                                    name="staff"
+                                    type="number"
+                                    min="1"
+                                    max="10000"
+                                    step="1"
+                                    value="5"
+                                    required
+                                >
+                                <span class="plan-unit">people</span>
+                            </span>
+                        </label>
+                        <label for="plan-payroll-days">
+                            <span>Paid days per employee</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-payroll-days"
+                                    name="days"
+                                    type="number"
+                                    min="0"
+                                    max="31"
+                                    step="1"
+                                    value="24"
+                                    required
+                                >
+                                <span class="plan-unit">days</span>
+                            </span>
+                        </label>
+                        <label for="plan-payroll-daily">
+                            <span>Daily wage</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-payroll-daily"
+                                    name="daily"
+                                    type="number"
+                                    min="0"
+                                    max="1000000"
+                                    step="0.01"
+                                    value="600"
+                                    required
+                                >
+                                <span class="plan-unit">₹</span>
+                            </span>
+                        </label>
+                        <label for="plan-payroll-hours">
+                            <span>Overtime hours per employee</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-payroll-hours"
+                                    name="hours"
+                                    type="number"
+                                    min="0"
+                                    max="744"
+                                    step="0.01"
+                                    value="4"
+                                    required
+                                >
+                                <span class="plan-unit">hours</span>
+                            </span>
+                        </label>
+                        <label for="plan-payroll-hourly">
+                            <span>Overtime hourly rate</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-payroll-hourly"
+                                    name="hourly"
+                                    type="number"
+                                    min="0"
+                                    max="1000000"
+                                    step="0.01"
+                                    value="100"
+                                    required
+                                >
+                                <span class="plan-unit">₹</span>
+                            </span>
+                        </label>
+                    </div>
+                </fieldset>
+                <p class="plan-assumption">All employees have the same schedule and rates. Benefits and deductions are excluded.</p>
+                <div class="plan-actions">
+                    <button type="submit" class="btn btn-primary">Calculate</button>
+                    <button type="reset" class="btn btn-ghost">Reset inputs</button>
+                </div>
+            </form>
+            <div class="plan-results" aria-label="Payroll budget results">
+                <div class="plan-metric">
+                    <h3>Regular wages</h3>
+                    <output data-output="regular" data-format="₹">—</output>
+                </div>
+                <div class="plan-metric">
+                    <h3>Overtime wages</h3>
+                    <output data-output="overtime" data-format="₹">—</output>
+                </div>
+                <div class="plan-metric">
+                    <h3>Total payroll</h3>
+                    <output data-output="total" data-format="₹">—</output>
+                </div>
+            </div>
+            <div class="plan-breakdown">
+                <div class="plan-table-heading">
+                    <h3>Breakdown</h3>
+                    <button type="button" class="btn btn-ghost" data-export>Export CSV</button>
+                </div>
+                <div class="plan-table-scroll" role="region" aria-label="Payroll budget breakdown" tabindex="0">
+                    <table>
+                        <caption>Payroll budget details</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Cost component</th>
+                                <th scope="col">Employees</th>
+                                <th scope="col">Quantity per employee</th>
+                                <th scope="col">Rate</th>
+                                <th scope="col">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <p class="plan-status" role="status"></p>
+        </section>
+        <section id="plan-collections" class="plan-sheet" data-plan="collections" hidden>
+            <header class="plan-sheet-header">
+                <h2>Receivables forecast</h2>
+                <p>Project how much of an outstanding balance you might collect each month.</p>
+            </header>
+            <form class="plan-form">
+                <fieldset>
+                    <legend>Scenario inputs</legend>
+                    <div class="plan-fields">
+                        <label for="plan-collections-opening">
+                            <span>Outstanding credit</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-collections-opening"
+                                    name="opening"
+                                    type="number"
+                                    min="0"
+                                    max="1000000000"
+                                    step="0.01"
+                                    value="100000"
+                                    required
+                                >
+                                <span class="plan-unit">₹</span>
+                            </span>
+                        </label>
+                        <label for="plan-collections-rate">
+                            <span>Monthly collection rate</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-collections-rate"
+                                    name="rate"
+                                    type="number"
+                                    min="0"
+                                    max="100"
+                                    step="0.01"
+                                    value="20"
+                                    required
+                                >
+                                <span class="plan-unit">%</span>
+                            </span>
+                        </label>
+                        <label for="plan-collections-months">
+                            <span>Forecast in months</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-collections-months"
+                                    name="months"
+                                    type="number"
+                                    min="1"
+                                    max="120"
+                                    step="1"
+                                    value="6"
+                                    required
+                                >
+                                <span class="plan-unit">months</span>
+                            </span>
+                        </label>
+                    </div>
+                </fieldset>
+                <p class="plan-assumption">Each month you collect the same percentage of the opening balance. No new credit is issued.</p>
+                <div class="plan-actions">
+                    <button type="submit" class="btn btn-primary">Calculate</button>
+                    <button type="reset" class="btn btn-ghost">Reset inputs</button>
+                </div>
+            </form>
+            <div class="plan-results" aria-label="Receivables forecast results">
+                <div class="plan-metric">
+                    <h3>Total collections</h3>
+                    <output data-output="collected" data-format="₹">—</output>
+                </div>
+                <div class="plan-metric">
+                    <h3>Remaining credit</h3>
+                    <output data-output="remaining" data-format="₹">—</output>
+                </div>
+                <div class="plan-metric">
+                    <h3>Share recovered</h3>
+                    <output data-output="recovered" data-format="%">—</output>
+                </div>
+            </div>
+            <div class="plan-breakdown">
+                <div class="plan-table-heading">
+                    <h3>Breakdown</h3>
+                    <button type="button" class="btn btn-ghost" data-export>Export CSV</button>
+                </div>
+                <div class="plan-table-scroll" role="region" aria-label="Receivables forecast breakdown" tabindex="0">
+                    <table>
+                        <caption>Receivables forecast details</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Month</th>
+                                <th scope="col">Opening credit</th>
+                                <th scope="col">Collected</th>
+                                <th scope="col">Cumulative collected</th>
+                                <th scope="col">Closing credit</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <p class="plan-status" role="status"></p>
+        </section>
+        <section id="plan-purchase" class="plan-sheet" data-plan="purchase" hidden>
+            <header class="plan-sheet-header">
+                <h2>Supplier offers</h2>
+                <p>Compare landed costs for two offers on the same order quantity.</p>
+            </header>
+            <form class="plan-form">
+                <fieldset>
+                    <legend>Scenario inputs</legend>
+                    <div class="plan-fields">
+                        <label for="plan-purchase-units">
+                            <span>Order quantity</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-purchase-units"
+                                    name="units"
+                                    type="number"
+                                    min="1"
+                                    max="1000000"
+                                    step="1"
+                                    value="100"
+                                    required
+                                >
+                                <span class="plan-unit">units</span>
+                            </span>
+                        </label>
+                        <label for="plan-purchase-priceA">
+                            <span>Supplier A unit price</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-purchase-priceA"
+                                    name="priceA"
+                                    type="number"
+                                    min="0"
+                                    max="10000000"
+                                    step="0.01"
+                                    value="80"
+                                    required
+                                >
+                                <span class="plan-unit">₹</span>
+                            </span>
+                        </label>
+                        <label for="plan-purchase-freightA">
+                            <span>Supplier A freight</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-purchase-freightA"
+                                    name="freightA"
+                                    type="number"
+                                    min="0"
+                                    max="100000000"
+                                    step="0.01"
+                                    value="500"
+                                    required
+                                >
+                                <span class="plan-unit">₹</span>
+                            </span>
+                        </label>
+                        <label for="plan-purchase-priceB">
+                            <span>Supplier B unit price</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-purchase-priceB"
+                                    name="priceB"
+                                    type="number"
+                                    min="0"
+                                    max="10000000"
+                                    step="0.01"
+                                    value="85"
+                                    required
+                                >
+                                <span class="plan-unit">₹</span>
+                            </span>
+                        </label>
+                        <label for="plan-purchase-freightB">
+                            <span>Supplier B freight</span>
+                            <span class="plan-input-wrap">
+                                <input
+                                    id="plan-purchase-freightB"
+                                    name="freightB"
+                                    type="number"
+                                    min="0"
+                                    max="100000000"
+                                    step="0.01"
+                                    value="200"
+                                    required
+                                >
+                                <span class="plan-unit">₹</span>
+                            </span>
+                        </label>
+                    </div>
+                </fieldset>
+                <p class="plan-assumption">Freight is charged once per order. Both suppliers deliver the same quantity and quality.</p>
+                <div class="plan-actions">
+                    <button type="submit" class="btn btn-primary">Calculate</button>
+                    <button type="reset" class="btn btn-ghost">Reset inputs</button>
+                </div>
+            </form>
+            <div class="plan-results" aria-label="Supplier offers results">
+                <div class="plan-metric">
+                    <h3>Lower cost offer</h3>
+                    <output data-output="choice" data-format="text">—</output>
+                </div>
+                <div class="plan-metric">
+                    <h3>Order saving</h3>
+                    <output data-output="saving" data-format="₹">—</output>
+                </div>
+                <div class="plan-metric">
+                    <h3>Lowest landed unit cost</h3>
+                    <output data-output="unit" data-format="₹">—</output>
+                </div>
+            </div>
+            <div class="plan-breakdown">
+                <div class="plan-table-heading">
+                    <h3>Breakdown</h3>
+                    <button type="button" class="btn btn-ghost" data-export>Export CSV</button>
+                </div>
+                <div class="plan-table-scroll" role="region" aria-label="Supplier offers breakdown" tabindex="0">
+                    <table>
+                        <caption>Supplier offers details</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Supplier</th>
+                                <th scope="col">Goods value</th>
+                                <th scope="col">Freight</th>
+                                <th scope="col">Landed total</th>
+                                <th scope="col">Cost per unit</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <p class="plan-status" role="status"></p>
+        </section>
+        </div>
+    </template>
+    <!-- Scripts -->
+    <script src="/combined.js"></script>
+</body>
+</html>
